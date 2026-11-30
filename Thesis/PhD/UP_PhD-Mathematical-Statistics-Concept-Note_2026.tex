@@ -1,0 +1,393 @@
+% !TeX program = pdflatex
+% ============================================================
+% PhD Concept Note: Low-Rank Variational Bayes Corrections to
+% the Laplace Approximation
+% Author: Thabang Bongani Junior Baloyi
+% Institution: University of Pretoria
+% ============================================================
+
+\documentclass[12pt,a4paper]{article}
+
+% === Page Layout ===
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% === Mathematics ===
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+
+\newtheorem{proposition}{Proposition}[section]
+
+% === Formatting ===
+\usepackage[hidelinks]{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=black, citecolor=blue}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{threeparttable}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{parskip}
+\setlength{\parindent}{0pt}
+\usepackage[none]{hyphenat}
+\sloppy
+
+% === Bibliography ===
+\usepackage{natbib}
+\bibliographystyle{apalike}
+
+% === Section Formatting ===
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{1em}{}
+
+\begin{document}
+
+% ============================================================
+% TITLE PAGE
+% ============================================================
+\begin{titlepage}
+	\centering
+	\vspace*{1cm}
+
+	% UP logo placeholder
+	% \includegraphics[width=6cm]{up_logo.png}
+
+	\textbf{\small UNIVERSITEIT VAN PRETORIA}\\
+	\textbf{\small UNIVERSITY OF PRETORIA}\\
+	\textbf{\small YUNIBESITHI YA PRETORIA}
+
+	\vspace{2cm}
+
+	{\Large\bfseries
+		Low-Rank Variational Bayes Corrections to the Laplace\\[0.3cm]
+		Approximation: Theory, Scalable Computation and Uncertainty\\[0.3cm]
+		Quantification for Fine-Tuned Artificial Intelligence Models
+	}
+
+	\vspace{1.5cm}
+
+	Concept note
+
+	\vspace{1cm}
+
+	by\\[0.4cm]
+	Thabang Bongani Junior Baloyi
+
+	\vspace{1.5cm}
+
+	A concept note submitted in support of an application to register for the degree\\
+	Philosophiae Doctor (Mathematical Statistics)
+
+	\vspace{1.5cm}
+
+	Department of Statistics\\
+	Faculty of Natural and Agricultural Sciences\\
+	University of Pretoria
+
+	\vspace{1.5cm}
+
+	Proposed supervisor: Prof Janet van Niekerk
+
+	\vfill
+
+	Pretoria, South Africa\\
+	14 November 2026
+
+\end{titlepage}
+
+% ============================================================
+% 1. STUDY TITLE
+% ============================================================
+\section{Study title}
+
+Low-rank variational Bayes corrections to the Laplace approximation: theory, scalable computation and uncertainty quantification for fine-tuned artificial intelligence models.
+
+% ============================================================
+% 2. BACKGROUND
+% ============================================================
+\section{Background}
+
+Predictive models now inform decisions in South African insurance, credit and public services. The National Artificial Intelligence Policy Framework (2024) and the joint report of the Financial Sector Conduct Authority and the Prudential Authority on AI in the financial sector (2025) both call for models whose uncertainty can be trusted. The Laplace approximation is the cheapest route to such uncertainty. It underpins integrated nested Laplace approximations (INLA) for latent Gaussian models \citep{Rue2009} and, applied to low-rank adapters, the calibration of fine-tuned large language models \citep{Yang2024}. Its defects are well known: it centres on the posterior mode, imposes symmetry, and cannot capture non-local features of the posterior.
+
+\citet{VanNiekerkRue2024} showed that a variational Bayes step in a low-dimensional subspace corrects the Laplace mean at almost no extra cost, and \citet{Dutta2025} extended the correction to skewness. These corrections exist only for latent Gaussian models with sparse precision matrices. Machine learning applies the same approximation to linearised networks with dense curvature \citep{Immer2021} but has no comparable correction, leaving users of fine-tuned models to choose between an approximation with known defects and costly retraining.
+
+The correction has not transferred because it relies on sparse algebra and one-dimensional predictors, neither of which neural networks provide. Yet a linearised network with a Gaussian prior is a latent Gaussian model in form, making the extension natural but untested. Extending it would give statisticians a general proof of the correction, let practitioners calibrate fine-tuned models without retraining, and provide South African insurers with defensible uncertainty estimates for solvency reporting under the SAM regime.
+
+% ============================================================
+% 3. RESEARCH QUESTION
+% ============================================================
+\section{Research question}
+
+How can low-rank variational Bayes corrections to the Laplace approximation be extended beyond latent Gaussian models and computed at scale, so that they improve uncertainty quantification in fine-tuned artificial intelligence models?
+
+% ============================================================
+% 4. AIM
+% ============================================================
+\section{Aim}
+
+Developing, analysing and implementing low-rank variational Bayes corrections to the Laplace approximation beyond latent Gaussian models, and evaluating them for uncertainty quantification in fine-tuned artificial intelligence models.
+
+% ============================================================
+% 5. OBJECTIVES
+% ============================================================
+\section{Objectives}
+
+\begin{enumerate}
+	\item To determine the conditions under which a low-rank variational Bayes correction improves the Laplace approximation for a general model with a Gaussian prior.
+	\item To develop a scalable correction for linearised neural networks and low-rank adapters.
+	\item To determine the effect of the correction on the calibration of fine-tuned language models, including models for South African languages.
+	\item To determine the effect of the correction on inference in statistical models with rare events and heavy tails, using insurance claims as the case study.
+\end{enumerate}
+
+% ============================================================
+% 6. METHODOLOGY
+% ============================================================
+\section{Methodology}
+
+\subsection{Research design}
+
+The study is methodological. It combines mathematical derivation, algorithm design, software implementation and computational experiments, organised so that each objective builds on the one before it. Every method follows a validation ladder: it is first checked on a problem where the answer is known and only then moved to a larger one.
+
+\begin{enumerate}
+	\item Conjugate models, where the posterior is available in closed form.
+	\item Generalised linear models, with Markov chain Monte Carlo (MCMC) as the reference.
+	\item Latent Gaussian models, with R-INLA and MCMC as references.
+	\item Last-layer neural models, where the linearisation is exact and MCMC is still feasible.
+	\item Low-rank adapters in language models, where only predictive performance can be assessed.
+\end{enumerate}
+
+\subsection{Model class and the correction}
+
+Let $y = (y_1, \ldots, y_n)$ be the data and $x \in \mathbb{R}^m$ the unknowns. The likelihood depends on $x$ through linear predictors $\eta = Ax$, and the prior is Gaussian:
+\begin{equation}
+	y_i \mid \eta_i \sim \pi(y_i \mid \eta_i), \qquad \eta = Ax, \qquad x \sim \mathcal{N}(0, Q^{-1}).
+	\label{eq:model}
+\end{equation}
+
+Writing $\ell_i(\eta_i) = \log \pi(y_i \mid \eta_i)$ and expanding each $\ell_i$ to second order, $\ell_i(\eta_i) \approx \text{const} + b_i \eta_i - \tfrac{1}{2} c_i \eta_i^2$, gives the Laplace approximation $\mathcal{N}(\mu, Q_*^{-1})$ with
+\begin{equation}
+	Q_* = Q + A^\top \operatorname{diag}(c)\, A, \qquad Q_* \mu = A^\top b,
+	\label{eq:laplace}
+\end{equation}
+iterated until the expansion point is the posterior mode. For any density $q$, define the variational objective
+\begin{equation}
+	F(q) = \mathbb{E}_q\!\left[-\sum_{i=1}^{n} \ell_i(\eta_i)\right] + \mathrm{KL}(q \,\|\, \pi(x)) = \mathrm{KL}(q \,\|\, \pi(x \mid y)) - \log \pi(y).
+	\label{eq:elbo}
+\end{equation}
+
+The posterior is the unique minimiser of $F$, so a lower value of $F$ means a smaller divergence from the posterior. The correction keeps the Laplace precision and moves the mean within the column space of a matrix $M \in \mathbb{R}^{m \times p}$, with $p$ far smaller than $m$ \citep{VanNiekerkRue2024}:
+\begin{equation}
+	q_\lambda = \mathcal{N}(\mu + M\lambda,\; Q_*^{-1}), \qquad \hat{\lambda} = \arg\min_{\lambda \in \mathbb{R}^p} F(q_\lambda).
+	\label{eq:correction}
+\end{equation}
+
+Under $q_\lambda$ each predictor $\eta_i$ is Gaussian with mean $a_i^\top(\mu + M\lambda)$ and a variance $s_i^2 = a_i^\top Q_*^{-1} a_i$ that does not depend on $\lambda$. Each expectation in~\eqref{eq:elbo} is therefore a one-dimensional integral, evaluated by Gauss-Hermite quadrature, and a Newton step $\delta$ solves only a $p \times p$ system,
+\begin{equation}
+	M^\top(Q + A^\top \operatorname{diag}(\bar{c})\, A)\, M\, \delta = M^\top(A^\top \bar{g} - Q\,(\mu + M\lambda)),
+	\label{eq:newton}
+\end{equation}
+where $\bar{g}_i$ and $\bar{c}_i$ are the expectations under $q_\lambda$ of the first derivative and the negative second derivative of $\ell_i$.
+
+\subsection{Objective 1: conditions for improvement}
+
+\textbf{Reproduction.} The published correction will be reproduced on logistic and Poisson mixed models, in R-INLA and in an independent dense implementation written by the candidate, to give a verified baseline that does not depend on sparse algebra.
+
+\textbf{Monotone improvement.} The starting point is the following result, whose proof will be completed and extended to the covariance and skewness corrections.
+
+\begin{proposition}[The correction never hurts]
+	\label{prop:never_hurts}
+	Let $\hat{\lambda}$ be as in~\eqref{eq:correction}. Then $\mathrm{KL}(q_{\hat{\lambda}} \,\|\, \pi(\cdot \mid y)) \leq \mathrm{KL}(q_0 \,\|\, \pi(\cdot \mid y))$, where $q_0$ is the Laplace approximation. If every $\ell_i$ is concave and $M$ has full column rank, then $\lambda \mapsto F(q_\lambda)$ is strictly convex, the minimiser is unique, and the Newton iteration~\eqref{eq:newton} with a line search converges to it.
+\end{proposition}
+
+\textit{Proof sketch.} The first claim holds because $\lambda = 0$ is feasible and $F$ differs from the divergence by a constant. For the second, each expected log-likelihood is concave in $\lambda$ as an average of concave functions of an affine map, and the prior term has Hessian $M^\top Q M$, which is positive definite.
+
+\textbf{Projection view.} The mean of the optimal Gaussian approximation solves a fixed-point equation of the same form as the equation for the mode, with derivatives replaced by their expectations. The low-rank correction solves that equation projected onto a subspace, so the distance between the low-rank and full solutions will be bounded by the projection residual.
+
+\textbf{Choice of subspace.} Four strategies will be compared, analytically where possible and numerically otherwise.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{lp{5cm}p{6cm}}
+		\toprule
+		Strategy & Subspace & Rationale \\
+		\midrule
+		Node-based & Columns of $Q_*^{-1}$ for selected latent nodes, as in INLA & Corrects fixed effects and propagates through posterior correlation \\
+		Gradient-based & Krylov space of $Q_*^{-1}$ and the gradient of $F$ at the Laplace solution & The first direction is the natural-gradient step \\
+		Spectral & Leading eigenvectors of the posterior covariance & Directions of greatest posterior uncertainty \\
+		Random & Random sketch & Baseline that isolates the value of informed choices \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\textbf{Diagnostic.} A diagnostic will answer one question: is the Laplace approximation adequate for this fitted model? Candidates are the size of the correction relative to the posterior standard deviation, an estimate of marginal skewness from third derivatives, and the Pareto shape parameter of importance weights computed within the correction subspace, so that it remains usable in high dimensions.
+
+\subsection{Objective 2: a scalable correction for neural networks}
+
+Let $f(u; w) \in \mathbb{R}^K$ be the output of a network with weights $w \in \mathbb{R}^d$, prior $w \sim \mathcal{N}(0, \tau^{-1}I)$ and trained weights $\hat{w}$, and let $J_i$ be the $K \times d$ Jacobian of $f(u_i; \cdot)$ at $\hat{w}$. The linearised network
+\begin{equation}
+	f_{\mathrm{lin}}(u_i; w) = f(u_i; \hat{w}) + J_i\,(w - \hat{w})
+	\label{eq:linearised}
+\end{equation}
+is linear in $w$, with the Jacobians in the role of the design matrix $A$ in~\eqref{eq:model}. Its Laplace precision is the generalised Gauss-Newton matrix $H = \sum_i J_i^\top \Lambda_i J_i + \tau I$, where $\Lambda_i$ is the negative Hessian of the log-likelihood in the network output \citep{Immer2021}. The correction~\eqref{eq:correction} therefore applies in form, with
+\begin{equation}
+	q_\lambda = \mathcal{N}(\hat{w} + M\lambda,\; H^{-1}), \qquad f_{\mathrm{lin}}(u_i; w) \sim \mathcal{N}\!\left(f(u_i; \hat{w}) + J_i M\lambda,\; J_i H^{-1} J_i^\top\right).
+	\label{eq:nn_correction}
+\end{equation}
+
+Three features of neural networks change the computation, and each defines a task.
+
+\begin{enumerate}
+	\item \textbf{Dense, factored precision.} In low-rank adaptation a frozen weight matrix $W_0$ is updated as $W_0 + BA$ with $B$ and $A$ of low rank, and the curvature is approximated layer by layer as a Kronecker product of two small matrices \citep{Yang2024}. Products with $H^{-1}$, the predictor covariances $J_i H^{-1} J_i^\top$ and the reduced Newton system will be derived from the eigendecompositions of the factors, without forming $H$.
+
+	\item \textbf{Vector-valued predictors.} The expected log-likelihood is a $K$-dimensional Gaussian integral. Monte Carlo with common random numbers, deterministic approximations of the Gaussian-softmax integral, and sparse-grid quadrature will be compared for bias, variance and cost.
+
+	\item \textbf{Scale.} Gradients and curvature of $F$ in the subspace will be accumulated over mini-batches, and a damped Newton scheme with a stopping rule will be designed for the small $p \times p$ problem.
+\end{enumerate}
+
+The work starts with the last layer on fixed features, a multinomial generalised linear model in which the linearisation is exact and Hamiltonian Monte Carlo gives a reference posterior. This isolates the effect of the correction from the effect of linearisation. It then moves to adapters across all layers. The prior precision $\tau$ will be chosen by the Laplace marginal likelihood, by the corrected variational bound $-F$, and by held-out validation, and the three will be compared. The method will be released as an open-source Python package built on an existing Laplace library, with tests against the dense implementation of Objective~1.
+
+\subsection{Objective 3: calibration of fine-tuned language models}
+
+Open-weight language models of a few billion parameters will be fine-tuned with low-rank adapters on public commonsense reasoning benchmarks, so that the results can be compared directly with published numbers. Each model will be evaluated in distribution and under distribution shift. As a South African shift test, the same adapters will be evaluated on the isiZulu, isiXhosa and Sesotho portions of IrokoBench, where little task data exist and posterior skewness is expected to be largest. The design varies the size of the fine-tuning set, the adapter rank and the correction rank, and records cost for every configuration.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{lp{10cm}}
+		\toprule
+		Element & Specification \\
+		\midrule
+		Baselines & Maximum a posteriori prediction; temperature scaling; last-layer and adapter Laplace; a variational adapter method; deep ensembles of adapters \\
+		Primary outcome & Logarithmic score (negative log-likelihood), a proper scoring rule \\
+		Secondary outcomes & Brier score; expected calibration error with reliability diagrams; detection of shifted inputs; risk and coverage curves for selective prediction \\
+		Cost & Wall-clock time and peak memory relative to the Laplace step \\
+		Design & At least five seeds per configuration; paired comparisons on the same fitted models; bootstrap intervals; primary outcome and ablations fixed before the benchmark is run \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+The ablations isolate the source of any gain: mean, covariance and skewness corrections separately and together; correction rank; subspace strategy; size of the fine-tuning set; and language.
+
+\subsection{Objective 4: rare events and heavy tails in insurance claims}
+
+The corrections will be applied to the public French motor third-party liability portfolio freMTPL2, which has about 678\,000 policies. Three responses give three different stress tests: claim occurrence is a rare binary event, claim counts are Poisson with exposure, and claim severity is heavy-tailed. Each is fitted as a latent Gaussian model with smooth effects of driver age and vehicle characteristics and a spatial effect for region. INLA with the Gaussian approximation is compared with its mean-corrected, variance-corrected and skew-corrected versions \citep{Dutta2025}, with MCMC on a subsample as the reference \citep{Rue2009}. The quantities compared are those an actuary uses: posterior means and credible intervals of pure premiums, and upper quantiles of aggregate claims, including the 99.5\% quantile on which the SAM solvency capital requirement is calibrated. No public South African claims portfolio of comparable size exists; if a local insurer offers anonymised data, a replication will be run under a data-sharing agreement.
+
+\subsection{Criteria for success}
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{lp{10cm}}
+		\toprule
+		Objective & Achieved if \\
+		\midrule
+		Objective 1 & Proposition~\ref{prop:never_hurts} is proved in general form, and the gain as a function of rank flattens well below the full dimension on rungs 2 to 4 of the ladder \\
+		Objective 2 & The correction runs on adapters at under twice the cost of the Laplace step, and matches the dense implementation on small models \\
+		Objective 3 & The paired difference in logarithmic score against the Laplace approximation is positive, with an interval that excludes zero, on most tasks \\
+		Objective 4 & The corrected approximations are closer to MCMC than standard INLA on the 99.5\% quantile and on the coverage of pure premium intervals \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+A negative finding on any objective is itself a reportable result.
+
+% ============================================================
+% 7. EXPECTED OUTCOMES
+% ============================================================
+\section{Expected outcomes}
+
+\begin{itemize}
+	\item \textbf{Theory.} A general statement of the low-rank variational correction outside latent Gaussian models, with conditions under which it improves on the Laplace approximation and guidance on the rank.
+
+	\item \textbf{Method.} A corrected Laplace approximation for low-rank adapters and last layers that requires no retraining of the base model.
+
+	\item \textbf{Diagnostic.} A practical check of whether the Laplace approximation can be trusted for a given fitted model.
+
+	\item \textbf{Software.} An open-source package with reproducible benchmarks.
+
+	\item \textbf{Evidence.} Calibration results for fine-tuned language models, including South African languages, and an insurance case study reported in solvency quantities.
+\end{itemize}
+
+The thesis will be written in article format: a general introduction and literature review, one chapter for each of three papers, and a general discussion and conclusion. The papers are aimed at journals accredited by the Department of Higher Education and Training in statistics, machine learning and applied or actuarial statistics, and the work will be presented at the annual conference of the South African Statistical Association and at one international meeting.
+
+% ============================================================
+% 8. RESOURCES, ETHICS AND FEASIBILITY
+% ============================================================
+\section{Resources, ethics and feasibility}
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{lp{10cm}}
+		\toprule
+		Resource & Provision \\
+		\midrule
+		Human & Supervisor Prof Janet van Niekerk, who co-developed the correction and the modern INLA formulation; a co-supervisor or collaborator in deep learning to be discussed. The candidate holds an MSc in Mathematical Statistics (with distinction), has an actuarial background and works in AI engineering \\
+		Software & R-INLA and Stan for the statistical work; Python with PyTorch or JAX and an open-source Laplace library for the neural network work; all free \\
+		Data & Simulated data; public data sets from the INLA literature; public commonsense reasoning benchmarks; IrokoBench; open-weight language models; freMTPL2 \\
+		Computing & A workstation for Objective 1; a graphics processing unit with 24 to 48 GB of memory for Objectives 2 and 3, requested from the Centre for High Performance Computing (CHPC) in the first year \\
+		Funding & National Research Foundation and University of Pretoria postgraduate bursaries; departmental support for conference travel \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+The study uses simulated data and public, anonymised data sets. It involves no human participants and processes no personal information within the meaning of the Protection of Personal Information Act 4 of 2013. Approval or exemption will be obtained from the Faculty of Natural and Agricultural Sciences Research Ethics Committee before analysis begins. The licence of every model and benchmark will be checked, and the results will state the limits of the evidence, since better calibration on benchmarks does not by itself make a model safe to deploy.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{lp{2cm}p{8cm}}
+		\toprule
+		Risk & Likelihood & Response \\
+		\midrule
+		Little gain for adapters because their posteriors are close to Gaussian & Medium & Report the result with the diagnostic; shift emphasis to variance and skewness corrections, small-data regimes and the insurance study \\
+		Linearisation error dominates & Medium & The last-layer study isolates it; restrict claims to last-layer inference if confirmed \\
+		Another group publishes a similar transfer first & Medium & Submit the theory paper early; differentiate through the skewness correction and the diagnostic \\
+		Limited GPU access & Medium & Apply for CHPC time in year 1; use last-layer variants and smaller open models \\
+		Theory harder than expected & Medium & Prove results for log-concave generalised linear models and extend numerically \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+% ============================================================
+% 9. INDICATIVE TIMELINE
+% ============================================================
+\section{Indicative timeline}
+
+The plan assumes registration at the start of the 2027 academic year and three years of full-time-equivalent study.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{llp{6cm}}
+		\toprule
+		Year & Focus & Milestone \\
+		\midrule
+		2027 & Supervision agreement; STK 911; systematic literature review; full proposal; ethics; Objective 1 theory; reproduction of the published correction & Proposal approved by the Department; Paper 1 drafted \\
+		2028 & Objective 2 method and software for last-layer and adapter Laplace; first benchmark results & Papers 1 and 2 submitted; software released \\
+		2029 & Objectives 3 and 4; thesis in article format & Paper 3 submitted; thesis submitted for examination \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+% ============================================================
+% KEY REFERENCES
+% ============================================================
+\section*{Key references}
+
+\begin{itemize}[leftmargin=1.5em]
+	\item Dutta, S., Van Niekerk, J.\ and Rue, H.\ (2025), `Scalable skewed Bayesian inference for latent Gaussian models', arXiv:2502.19083.
+
+	\item Immer, A., Korzepa, M.\ and Bauer, M.\ (2021), Improving predictions of Bayesian neural nets via local linearization, in `Proceedings of the 24th International Conference on Artificial Intelligence and Statistics', Vol.\ 130 of \textit{PMLR}.
+
+	\item Rue, H., Martino, S.\ and Chopin, N.\ (2009), `Approximate Bayesian inference for latent Gaussian models by using integrated nested Laplace approximations', \textit{Journal of the Royal Statistical Society: Series B} \textbf{71}(2), 319--392.
+
+	\item Van Niekerk, J.\ and Rue, H.\ (2024), `Low-rank variational Bayes correction to the Laplace method', \textit{Journal of Machine Learning Research} \textbf{25}(62), 1--25.
+
+	\item Yang, A.\ X., Robeyns, M., Wang, X.\ and Aitchison, L.\ (2024), Bayesian low-rank adaptation for large language models, in `International Conference on Learning Representations'.
+\end{itemize}
+
+\end{document}
