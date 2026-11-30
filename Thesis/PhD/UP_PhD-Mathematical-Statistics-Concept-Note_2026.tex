@@ -177,7 +177,7 @@ iterated until the expansion point is the posterior mode. For any density $q$, d
 	\label{eq:elbo}
 \end{equation}
 
-The posterior is the unique minimiser of $F$, so a lower value of $F$ means a smaller divergence from the posterior. The correction keeps the Laplace precision and moves the mean within the column space of a matrix $M \in \mathbb{R}^{m \times p}$, with $p$ far smaller than $m$ \citep{VanNiekerkRue2024}:
+Because the posterior uniquely minimises $F$, a lower value means a smaller divergence from the posterior. The correction keeps the Laplace precision and moves the mean within the column space of a matrix $M \in \mathbb{R}^{m \times p}$, with $p$ far smaller than $m$ \citep{VanNiekerkRue2024}:
 \begin{equation}
 	q_\lambda = \mathcal{N}(\mu + M\lambda,\; Q_*^{-1}), \qquad \hat{\lambda} = \arg\min_{\lambda \in \mathbb{R}^p} F(q_\lambda).
 	\label{eq:correction}
@@ -192,9 +192,9 @@ where $\bar{g}_i$ and $\bar{c}_i$ are the expectations under $q_\lambda$ of the 
 
 \subsection{Objective 1: conditions for improvement}
 
-\textbf{Reproduction.} The published correction will be reproduced on logistic and Poisson mixed models, in R-INLA and in an independent dense implementation written by the candidate, to give a verified baseline that does not depend on sparse algebra.
+The published correction will first be reproduced on logistic and Poisson mixed models, both in R-INLA and in an independent dense implementation written by the candidate. This provides a verified baseline free of any dependence on sparse algebra.
 
-\textbf{Monotone improvement.} The starting point is the following result, whose proof will be completed and extended to the covariance and skewness corrections.
+The starting point for the theoretical work is the following result, whose proof will be completed and extended to the covariance and skewness corrections.
 
 \begin{proposition}[The correction never hurts]
 	\label{prop:never_hurts}
@@ -203,9 +203,9 @@ where $\bar{g}_i$ and $\bar{c}_i$ are the expectations under $q_\lambda$ of the 
 
 \textit{Proof sketch.} The first claim holds because $\lambda = 0$ is feasible and $F$ differs from the divergence by a constant. For the second, each expected log-likelihood is concave in $\lambda$ as an average of concave functions of an affine map, and the prior term has Hessian $M^\top Q M$, which is positive definite.
 
-\textbf{Projection view.} The mean of the optimal Gaussian approximation solves a fixed-point equation of the same form as the equation for the mode, with derivatives replaced by their expectations. The low-rank correction solves that equation projected onto a subspace, so the distance between the low-rank and full solutions will be bounded by the projection residual.
+The mean of the optimal Gaussian approximation solves a fixed-point equation of the same form as the equation for the mode, with derivatives replaced by their expectations. The low-rank correction solves that equation projected onto a subspace, so the distance between the low-rank and full solutions can be bounded by the projection residual.
 
-\textbf{Choice of subspace.} Four strategies will be compared, analytically where possible and numerically otherwise.
+Several subspace strategies will be compared, analytically where possible and numerically otherwise:
 
 \begin{table}[H]
 	\centering
@@ -222,7 +222,7 @@ where $\bar{g}_i$ and $\bar{c}_i$ are the expectations under $q_\lambda$ of the 
 	\end{tabular}
 \end{table}
 
-\textbf{Diagnostic.} A diagnostic will answer one question: is the Laplace approximation adequate for this fitted model? Candidates are the size of the correction relative to the posterior standard deviation, an estimate of marginal skewness from third derivatives, and the Pareto shape parameter of importance weights computed within the correction subspace, so that it remains usable in high dimensions.
+A diagnostic will accompany the correction: given a fitted model, is the Laplace approximation adequate? Candidates for the diagnostic statistic include the size of the correction relative to the posterior standard deviation, an estimate of marginal skewness from third derivatives, and the Pareto shape parameter of importance weights computed within the correction subspace. The last of these remains usable in high dimensions.
 
 \subsection{Objective 2: a scalable correction for neural networks}
 
@@ -237,7 +237,7 @@ is linear in $w$, with the Jacobians in the role of the design matrix $A$ in~\eq
 	\label{eq:nn_correction}
 \end{equation}
 
-Three features of neural networks change the computation, and each defines a task.
+Neural networks raise computational issues that do not arise in classical latent Gaussian models:
 
 \begin{enumerate}
 	\item \textbf{Dense, factored precision.} In low-rank adaptation a frozen weight matrix $W_0$ is updated as $W_0 + BA$ with $B$ and $A$ of low rank, and the curvature is approximated layer by layer as a Kronecker product of two small matrices \citep{Yang2024}. Products with $H^{-1}$, the predictor covariances $J_i H^{-1} J_i^\top$ and the reduced Newton system will be derived from the eigendecompositions of the factors, without forming $H$.
@@ -247,11 +247,11 @@ Three features of neural networks change the computation, and each defines a tas
 	\item \textbf{Scale.} Gradients and curvature of $F$ in the subspace will be accumulated over mini-batches, and a damped Newton scheme with a stopping rule will be designed for the small $p \times p$ problem.
 \end{enumerate}
 
-The work starts with the last layer on fixed features, a multinomial generalised linear model in which the linearisation is exact and Hamiltonian Monte Carlo gives a reference posterior. This isolates the effect of the correction from the effect of linearisation. It then moves to adapters across all layers. The prior precision $\tau$ will be chosen by the Laplace marginal likelihood, by the corrected variational bound $-F$, and by held-out validation, and the three will be compared. The method will be released as an open-source Python package built on an existing Laplace library, with tests against the dense implementation of Objective~1.
+The work starts with the last layer on fixed features, a multinomial generalised linear model in which the linearisation is exact and Hamiltonian Monte Carlo gives a reference posterior. This lets us measure the correction on its own, before linearisation error enters. It then moves to adapters across all layers. The prior precision $\tau$ will be chosen by the Laplace marginal likelihood, by the corrected variational bound $-F$, and by held-out validation, and the three will be compared. The method will be released as an open-source Python package built on an existing Laplace library, with tests against the dense implementation of Objective~1.
 
 \subsection{Objective 3: calibration of fine-tuned language models}
 
-Open-weight language models of a few billion parameters will be fine-tuned with low-rank adapters on public commonsense reasoning benchmarks, so that the results can be compared directly with published numbers. Each model will be evaluated in distribution and under distribution shift. As a South African shift test, the same adapters will be evaluated on the isiZulu, isiXhosa and Sesotho portions of IrokoBench, where little task data exist and posterior skewness is expected to be largest. The design varies the size of the fine-tuning set, the adapter rank and the correction rank, and records cost for every configuration.
+Open-weight language models of a few billion parameters will be fine-tuned with low-rank adapters on public commonsense reasoning benchmarks, allowing direct comparison with published numbers. Each model will be evaluated in distribution and under distribution shift. As a South African shift test, the same adapters will be evaluated on the isiZulu, isiXhosa and Sesotho portions of IrokoBench, where little task data exist and posterior skewness is expected to be largest. The design varies the size of the fine-tuning set, the adapter rank and the correction rank, and records cost for every configuration.
 
 \begin{table}[H]
 	\centering
@@ -269,11 +269,11 @@ Open-weight language models of a few billion parameters will be fine-tuned with 
 	\end{tabular}
 \end{table}
 
-The ablations isolate the source of any gain: mean, covariance and skewness corrections separately and together; correction rank; subspace strategy; size of the fine-tuning set; and language.
+The ablations separate the source of any gain: mean, covariance and skewness corrections alone and together; correction rank; subspace strategy; size of the fine-tuning set; and language.
 
 \subsection{Objective 4: rare events and heavy tails in insurance claims}
 
-The corrections will be applied to the public French motor third-party liability portfolio freMTPL2, which has about 678\,000 policies. Three responses give three different stress tests: claim occurrence is a rare binary event, claim counts are Poisson with exposure, and claim severity is heavy-tailed. Each is fitted as a latent Gaussian model with smooth effects of driver age and vehicle characteristics and a spatial effect for region. INLA with the Gaussian approximation is compared with its mean-corrected, variance-corrected and skew-corrected versions \citep{Dutta2025}, with MCMC on a subsample as the reference \citep{Rue2009}. The quantities compared are those an actuary uses: posterior means and credible intervals of pure premiums, and upper quantiles of aggregate claims, including the 99.5\% quantile on which the SAM solvency capital requirement is calibrated. No public South African claims portfolio of comparable size exists; if a local insurer offers anonymised data, a replication will be run under a data-sharing agreement.
+The corrections will be applied to the public French motor third-party liability portfolio freMTPL2, which has about 678\,000 policies. The portfolio provides three responses, each posing a different inferential challenge: claim occurrence is a rare binary event, claim counts are Poisson with exposure, and claim severity is heavy-tailed. Each is fitted as a latent Gaussian model with smooth effects of driver age and vehicle characteristics and a spatial effect for region. INLA with the Gaussian approximation is compared with its mean-corrected, variance-corrected and skew-corrected versions \citep{Dutta2025}, with MCMC on a subsample as the reference \citep{Rue2009}. The quantities compared are those an actuary uses: posterior means and credible intervals of pure premiums, and upper quantiles of aggregate claims, including the 99.5\% quantile on which the SAM solvency capital requirement is calibrated. No public South African claims portfolio of comparable size exists; if a local insurer offers anonymised data, a replication will be run under a data-sharing agreement.
 
 \subsection{Criteria for success}
 
@@ -292,23 +292,21 @@ The corrections will be applied to the public French motor third-party liability
 	\end{tabular}
 \end{table}
 
-A negative finding on any objective is itself a reportable result.
-
 % ============================================================
 % 7. EXPECTED OUTCOMES
 % ============================================================
 \section{Expected outcomes}
 
 \begin{itemize}
-	\item \textbf{Theory.} A general statement of the low-rank variational correction outside latent Gaussian models, with conditions under which it improves on the Laplace approximation and guidance on the rank.
+	\item A general statement of the low-rank variational correction outside latent Gaussian models, with conditions under which it improves on the Laplace approximation and guidance on the rank.
 
-	\item \textbf{Method.} A corrected Laplace approximation for low-rank adapters and last layers that requires no retraining of the base model.
+	\item A corrected Laplace approximation for low-rank adapters and last layers that requires no retraining of the base model.
 
-	\item \textbf{Diagnostic.} A practical check of whether the Laplace approximation can be trusted for a given fitted model.
+	\item A practical check of whether the Laplace approximation can be trusted for a given fitted model.
 
-	\item \textbf{Software.} An open-source package with reproducible benchmarks.
+	\item An open-source package with reproducible benchmarks.
 
-	\item \textbf{Evidence.} Calibration results for fine-tuned language models, including South African languages, and an insurance case study reported in solvency quantities.
+	\item Calibration results for fine-tuned language models, including South African languages, and an insurance case study reported in solvency quantities.
 \end{itemize}
 
 The thesis will be written in article format: a general introduction and literature review, one chapter for each of three papers, and a general discussion and conclusion. The papers are aimed at journals accredited by the Department of Higher Education and Training in statistics, machine learning and applied or actuarial statistics, and the work will be presented at the annual conference of the South African Statistical Association and at one international meeting.
