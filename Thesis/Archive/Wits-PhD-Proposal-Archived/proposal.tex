@@ -1,0 +1,794 @@
+% !TeX program = xelatex
+% !TeX root = proposal.tex
+
+% ============================================================
+% PhD Proposal: Martingale Schrodinger Bridges for
+% Arbitrage-Free Time Series Generation
+% Author: Thabang Bongani Baloyi Jr
+% Institution: University of the Witwatersrand
+% ============================================================
+
+\documentclass[12pt,a4paper]{article}
+
+% === Fonts (XeLaTeX) ===
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+
+% === Page Layout ===
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% === Mathematics ===
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+% \usepackage{bbm} % Optional: for blackboard bold indicators
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% === Formatting ===
+\usepackage[hidelinks]{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=black, citecolor=blue}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{threeparttable}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{parskip}
+\setlength{\parindent}{0pt}
+\usepackage{changepage}
+\usepackage[none]{hyphenat}
+\sloppy
+
+% === Bibliography ===
+\usepackage{apacite}
+\usepackage[numbib, nottoc]{tocbibind}
+\renewcommand{\refname}{List of References}
+
+% === Section Formatting ===
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{1em}{}
+
+% === Custom Commands ===
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\W}{\mathbb{W}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calF}{\mathcal{F}}
+
+\begin{document}
+
+% ============================================================
+% TITLE PAGE
+% ============================================================
+\begin{titlepage}
+	\centering
+	\vspace*{2cm}
+
+	{\Large\bfseries
+		Martingale Schr{\"o}dinger Bridges for Arbitrage-Free\\[0.3cm]
+		Time Series Generation
+	}
+
+	\vspace{1.5cm}
+
+	{\large
+		by\\[0.4cm]
+		\textbf{Thabang Bongani Baloyi Jr}
+	}
+
+	\vspace{1.5cm}
+
+	{
+		Proposal submitted in partial fulfilment of the requirements\\
+		for the degree of\\[0.4cm]
+		\textbf{PHILOSOPHIAE DOCTOR}\\[0.2cm]
+		\textbf{(Mathematical Sciences / Financial Mathematics)}\\
+	}
+
+	\vspace{1cm}
+
+	{
+		in the School of Mathematics\\
+		in the Faculty of Science\\
+		at the University of the Witwatersrand\\
+	}
+
+	\vspace{1.5cm}
+
+	% Placeholder for Wits logo
+	% \includegraphics[width=4cm]{wits_logo.png}
+
+	\vspace{1cm}
+
+	Johannesburg, South Africa\\
+	June 2026
+
+	\vspace{1cm}
+
+	Supervisor: [To be confirmed]\\
+	Co-supervisor: [To be confirmed]
+
+\end{titlepage}
+
+% ============================================================
+% FRONT MATTER
+% ============================================================
+\pagenumbering{roman}
+
+\renewcommand{\contentsname}{Table of Contents}
+\tableofcontents
+\newpage
+
+\listoffigures
+\listoftables
+\newpage
+
+% === List of Abbreviations ===
+\section*{List of Abbreviations}
+\addcontentsline{toc}{section}{List of Abbreviations}
+
+\begin{table}[h!]
+	\centering
+	\renewcommand{\arraystretch}{1.75}
+	\begin{tabular}{p{4cm}p{10cm}}
+		EOT   & Entropic Optimal Transport \\
+		EMOT  & Entropy Martingale Optimal Transport \\
+		KL    & Kullback-Leibler (divergence) \\
+		LSTM  & Long Short-Term Memory \\
+		MOT   & Martingale Optimal Transport \\
+		MSB   & Martingale Schr{\"o}dinger Bridge \\
+		MSBTS & Martingale Schr{\"o}dinger Bridge Time Series \\
+		OT    & Optimal Transport \\
+		SB    & Schr{\"o}dinger Bridge \\
+		SBTS  & Schr{\"o}dinger Bridge Time Series \\
+		SDE   & Stochastic Differential Equation \\
+		SPX   & S\&P 500 Index \\
+		VIX   & CBOE Volatility Index \\
+	\end{tabular}
+\end{table}
+\newpage
+
+% === Glossary ===
+\section*{Glossary}
+\addcontentsline{toc}{section}{Glossary}
+
+\begin{table}[h!]
+	\centering
+	\renewcommand{\arraystretch}{1.75}
+	\begin{tabular}{p{4cm}p{10cm}}
+		Coupling & A joint probability distribution on a product space whose marginal distributions match prescribed distributions. \\
+		Entropic regularisation & The addition of a relative entropy penalty to an optimal transport problem, rendering it strictly convex and computationally tractable. \\
+		Martingale & A stochastic process whose conditional expected future value, given all past information, equals its current value. \\
+		Relative entropy & Also known as Kullback-Leibler divergence; a measure of the difference between two probability distributions. \\
+		Schr{\"o}dinger potentials & Functions characterising the log-density of the optimal coupling in the Schr{\"o}dinger bridge problem. \\
+	\end{tabular}
+\end{table}
+
+\newpage
+\pagenumbering{arabic}
+
+% ============================================================
+% 1. INTRODUCTION
+% ============================================================
+\section{Introduction}
+\label{sec:introduction}
+
+The generation of synthetic financial time series that faithfully reproduce the statistical properties of real market data is a fundamental challenge in quantitative finance. Synthetic data is required for stress testing, risk management, derivative pricing, and the training of data-driven hedging strategies \cite{BuehlerGonon2019}. A critical requirement for any such generative model in a financial context is that the generated paths must be \textit{arbitrage-free}: under the risk-neutral measure, discounted asset prices must follow a martingale. Failure to enforce this constraint produces synthetic scenarios that are economically inconsistent and can lead to mispriced derivatives and unreliable risk estimates.
+
+Recent work has established the Schr{\"o}dinger bridge (SB) as a principled framework for generative modelling. The SB problem seeks the probability measure closest (in relative entropy) to a reference measure, subject to distributional constraints at specified time points \cite{Leonard2014}. Hamdouche, Henry-Labordere, and Pham \citeyear{HamdouchePham2023} introduced the Schr{\"o}dinger Bridge Time Series (SBTS) framework, which applies this idea to time series generation by finding the diffusion process closest to Brownian motion whose finite-dimensional distributions match observed data. Their approach produces synthetic paths that capture marginal distributions, temporal dynamics, and correlation structures. However, the SBTS framework does not enforce any martingale constraint on the generated process.
+
+In a separate line of research, Nutz and Wiesel \citeyear{NutzWiesel2025} studied the \textit{martingale} Schr{\"o}dinger bridge problem: finding the martingale coupling between two distributions that minimises relative entropy. Their main result establishes that the optimal coupling admits a log-density characterised by a \textit{triplet} of Schr{\"o}dinger potentials $(f, g, h)$, where the additional function $h$ acts as a Lagrange multiplier for the martingale constraint. This result is confined to the static, two-marginal setting on $\R$.
+
+The central observation motivating this thesis is that no existing work combines these two frameworks. The SBTS approach generates realistic time series but ignores the martingale property. The martingale Schr{\"o}dinger bridge theory provides the correct mathematical structure for entropy-optimal martingale couplings but has not been extended to the dynamic, multi-marginal setting required for time series generation.
+
+This research aims to develop a unified theory of \textit{Martingale Schr{\"o}dinger Bridge Time Series (MSBTS)} that generates synthetic financial time series which are simultaneously statistically realistic and arbitrage-free by construction.
+
+Two principal questions drive this study:
+\begin{enumerate}
+	\item How can the martingale Schr{\"o}dinger bridge framework of Nutz and Wiesel be extended from the static two-marginal setting to a dynamic, multi-marginal path-space formulation suitable for time series generation?
+	\item What are the theoretical guarantees (existence, duality, convergence, sample complexity) and practical performance of the resulting MSBTS framework for generating arbitrage-free financial time series?
+\end{enumerate}
+
+This research responds to an international need for model-free, data-driven approaches to synthetic scenario generation in financial regulation and risk management, where arbitrage-free consistency is a regulatory requirement. It is unique because, although researchers have separately developed the SBTS generative framework \cite{HamdouchePham2023, Ouadi2025} and the martingale Schr{\"o}dinger bridge theory \cite{NutzWiesel2025, Zitridis2025}, no one has combined them into a unified framework with both theoretical guarantees and practical algorithms.
+
+% ============================================================
+% 2. BACKGROUND AND LITERATURE REVIEW
+% ============================================================
+\section{Background and Literature Review}
+\label{sec:background}
+
+\subsection{Optimal Transport and the Schr{\"o}dinger Bridge Problem}
+
+The optimal transport (OT) problem, originating with Monge (1781) and Kantorovich (1942), seeks to find the most cost-efficient way to transport mass from one distribution to another. Given probability measures $\mu$ and $\nu$ on $\R^d$ and a cost function $c: \R^d \times \R^d \to \R$, the Kantorovich formulation seeks:
+\begin{equation}
+	\inf_{\pi \in \Pi(\mu, \nu)} \int c(x,y) \, \pi(dx, dy),
+\end{equation}
+where $\Pi(\mu, \nu)$ denotes the set of couplings with marginals $\mu$ and $\nu$.
+
+The entropic regularisation of this problem, studied extensively by \citeA{Peyre2019}, replaces the linear objective with:
+\begin{equation}
+	\inf_{\pi \in \Pi(\mu, \nu)} \int c(x,y) \, \pi(dx, dy) + \varepsilon \, H(\pi \,|\, \mu \otimes \nu),
+\end{equation}
+where $H(\cdot | \cdot)$ denotes relative entropy. This regularisation renders the problem strictly convex and amenable to the Sinkhorn algorithm \cite{Cuturi2013}, which alternates projections onto the two marginal constraints.
+
+The Schr{\"o}dinger bridge problem \cite{Schrodinger1931, Leonard2014} is the limiting case where the cost is absorbed into the reference measure: it seeks the coupling closest in relative entropy to a reference measure $R$:
+\begin{equation}
+	\inf_{\pi \in \Pi(\mu, \nu)} H(\pi \,|\, R).
+\end{equation}
+The optimal coupling has a density of the form $\frac{d\pi^*}{dR}(x,y) = e^{f(x) + g(y)}$, where $(f, g)$ are the Schr{\"o}dinger potentials. The existence and properties of these potentials are well understood; see \citeA{Leonard2014} for a comprehensive survey.
+
+\subsection{Martingale Optimal Transport}
+
+Martingale optimal transport (MOT) adds the constraint that the coupling must be a martingale: $\E[Y | X] = X$ almost surely. This constraint arises naturally in mathematical finance, where discounted asset prices must be martingales under the pricing measure to exclude arbitrage opportunities. The MOT problem is:
+\begin{equation}
+	\sup_{\pi \in \calM(\mu, \nu)} \int c(x,y) \, \pi(dx, dy),
+\end{equation}
+where $\calM(\mu, \nu) := \{\pi \in \Pi(\mu, \nu) : \int (y-x) \, \pi_x(dy) = 0 \text{ $\mu$-a.s.}\}$ denotes the set of martingale couplings. Strassen's theorem \cite{Strassen1965} ensures $\calM(\mu, \nu) \neq \emptyset$ if and only if $\mu \preceq_c \nu$ (convex order).
+
+The theory of MOT has been developed extensively, with foundational contributions by \citeA{BeiglbockHenryLaborderePenkner2013}, \citeA{BeiglbockJuillet2016}, \citeA{HobsonNeuberger2012}, and \citeA{GalichonHenryLabordereTouzi2014}. Applications include model-free bounds for option prices, robust hedging, and calibration of stochastic volatility models.
+
+\subsection{The Martingale Schr{\"o}dinger Bridge}
+
+The martingale Schr{\"o}dinger bridge (MSB), introduced by \citeA{HenryLabordere2019} in the context of stochastic volatility, combines the Schr{\"o}dinger bridge with the martingale constraint:
+\begin{equation}
+	\inf_{\pi \in \calM(\mu, \nu)} H(\pi \,|\, \mu \otimes \nu).
+	\label{eq:msb_static}
+\end{equation}
+
+\citeA{NutzWiesel2025} provided the first rigorous characterisation of the solution. Under irreducibility and integrability conditions (Assumptions 2.1 and 2.3 in their paper), they showed:
+
+\begin{enumerate}
+	\item There exists a unique optimiser $\pi^* \in \calM(\mu, \nu)$.
+	\item The optimiser has a density of the form:
+	\begin{equation}
+		\frac{d\pi^*}{d(\mu \otimes \nu)}(x,y) = e^{f(x) + g(y) - h(x)(y-x)},
+		\label{eq:triplet_density}
+	\end{equation}
+	for functions $f \in L^1(\mu)$, $g \in L^1(\nu)$, and $h \in L^0(\mu)$ with $h(x)(y-x) \in L^1(\pi)$.
+	\item The potentials $(f, g, h)$ are unique up to an affine shift, and the problem satisfies strong duality.
+\end{enumerate}
+
+The crucial difference from the classical Schr{\"o}dinger bridge is the additional potential $h$, which serves as a Lagrange multiplier for the martingale constraint. The interaction term $h(x)(y-x)$ couples the variables $x$ and $y$ in a way that does not factorise, creating substantial technical difficulties. The proof in \citeA{NutzWiesel2025} employs a novel relaxation technique: they first solve the problem over a larger set $\widehat{\calM}(\mu, \nu) \supseteq \calM(\mu, \nu)$ (where the martingale constraint is weakened), then show the optimiser of the relaxed problem is in fact a martingale.
+
+\subsection{Schr{\"o}dinger Bridge Time Series (SBTS)}
+
+\citeA{HamdouchePham2023} formulated a dynamic Schr{\"o}dinger bridge problem for time series generation. Let $\mu$ be the joint distribution of a time series observed at times $t_1 < \cdots < t_N$, and let $\W$ be the Wiener measure on the path space $\Omega = C([0,T]; \R^d)$. The SBTS problem seeks:
+\begin{equation}
+	\Prob^* = \arg\min_{\Prob \in \calP_{\mathcal{T}}^{\mu}(\Omega)} \mathcal{H}(\Prob \,|\, \W),
+	\label{eq:sbts}
+\end{equation}
+where $\calP_{\mathcal{T}}^{\mu}(\Omega)$ is the set of probability measures on $\Omega$ whose finite-dimensional distributions at times $t_1, \ldots, t_N$ equal $\mu$.
+
+The solution is characterised by a diffusion with path-dependent drift:
+\begin{equation}
+	dX_t = a^*(t, X_t; \mathbf{X}_{\eta(t)}) \, dt + dW_t,
+\end{equation}
+where $\mathbf{X}_{\eta(t)} = (X_{t_1}, \ldots, X_{t_{\eta(t)}})$ denotes the past observations. The drift is given by:
+\begin{equation}
+	a^*(t, x; \mathbf{x}_i) = \nabla_x \ln h_i(t, x; \mathbf{x}_i),
+\end{equation}
+where $h_i$ is a ratio involving the target density $\mu$ and the Brownian transition densities.
+
+\citeA{HamdouchePham2023} proposed two estimation methods for the drift: a kernel-based Nadaraya-Watson estimator and an LSTM neural network approach. Numerical experiments on autoregressive models, GARCH processes, fractional Brownian motion, and Apple stock data demonstrated that the SBTS framework captures marginal distributions, temporal dynamics, and correlation structures.
+
+\subsection{Recent Developments and Identified Gaps}
+
+\citeA{Ouadi2025} conducted a comprehensive evaluation of the SBTS framework at ICAIF '25, benchmarking it against state-of-the-art time series generators. They identified two key limitations: (i) kernel-based methods struggle with high-dimensional data due to the curse of dimensionality, and (ii) incorporating stochastic volatility remains unsolved.
+
+\citeA{Zitridis2025} extended the martingale Schr{\"o}dinger bridge to continuous-time formulations for calibrating stochastic volatility models to SPX options, establishing duality formulae and numerical calibration via a dynamic Sinkhorn algorithm. \citeA{Guyon2022} tackled the joint S\&P 500/VIX calibration problem using dispersion-constrained martingale Schr{\"o}dinger bridges.
+
+\citeA{ChenConfortiRenWang2026} proved exponential convergence of Sinkhorn's algorithm for the entropic martingale optimal transport problem in the two-marginal setting. \citeA{EcksteinGuo2026} addressed multi-period multi-asset MOT computation but noted the curse of dimensionality remains a major barrier.
+
+On the generative modelling side, diffusion-based financial time series generators \cite{SyntheticFinancialDiffusion2025, CoFinDiff2025} have focused on matching stylised facts (fat tails, volatility clustering) but do not enforce the martingale property. No existing generative framework produces synthetic financial time series that are arbitrage-free by construction.
+
+% ============================================================
+% 3. RESEARCH GAPS
+% ============================================================
+\section{Research Gaps}
+\label{sec:gaps}
+
+Despite the growing body of work on Schr{\"o}dinger bridges in both generative modelling and mathematical finance, three critical gaps remain:
+
+\begin{enumerate}
+	\item \textbf{No dynamic multi-marginal martingale Schr{\"o}dinger bridge theory exists.} The Nutz-Wiesel triplet potential characterisation \eqref{eq:triplet_density} applies only to the static two-marginal case on $\R$. No extension to the multi-marginal, dynamic (path-space) setting has been established, despite this being the natural formulation for time series generation.
+
+	\item \textbf{No time series generative model enforces the martingale property.} The SBTS framework \cite{HamdouchePham2023} and its extensions \cite{Ouadi2025} generate statistically realistic time series but do not constrain the generated paths to be martingales. Existing financial time series generators based on diffusion models \cite{SyntheticFinancialDiffusion2025} similarly ignore this constraint.
+
+	\item \textbf{No theoretical guarantees connect synthetic data quality to downstream financial performance.} While deep hedging strategies trained on synthetic data have been demonstrated empirically \cite{HamdouchePham2023, BuehlerGonon2019}, no theoretical results quantify how the distributional quality (and specifically the martingale consistency) of synthetic training data affects hedging performance.
+\end{enumerate}
+
+These gaps motivate the development of a unified Martingale Schr{\"o}dinger Bridge Time Series (MSBTS) framework that is theoretically grounded, computationally tractable, and practically relevant.
+
+% ============================================================
+% 4. RESEARCH PROBLEM AND STATEMENT
+% ============================================================
+\section{Research Problem and Statement}
+\label{sec:problem}
+
+Current approaches to synthetic financial time series generation face a fundamental dilemma. On one hand, data-driven generative models such as SBTS, GANs, and diffusion models can produce statistically realistic paths, but these paths may admit arbitrage opportunities, rendering them unsuitable for derivative pricing, hedging, and regulatory stress testing. On the other hand, traditional model-based approaches (e.g., calibrated stochastic volatility models) enforce the martingale property by construction, but they are subject to model misspecification and calibration risk, and they cannot fully capture the complex distributional features of real financial data.
+
+The Schr{\"o}dinger bridge framework offers a natural resolution: it finds the measure closest (in an information-theoretic sense) to a given reference, subject to distributional constraints. By adding a martingale constraint, one obtains a principled, model-free approach that is simultaneously data-consistent and arbitrage-free. However, the theoretical foundations for this combined framework do not yet exist in the dynamic, multi-marginal setting required for time series.
+
+This research addresses the problem of developing the mathematical theory, computational algorithms, and statistical guarantees for a Martingale Schr{\"o}dinger Bridge Time Series framework that generates synthetic financial time series which are arbitrage-free by construction whilst faithfully reproducing the distributional and temporal properties of observed market data.
+
+% ============================================================
+% 5. THESIS STATEMENT
+% ============================================================
+\section{Thesis Statement}
+\label{sec:thesis_statement}
+
+This thesis argues that the dynamic martingale Schr{\"o}dinger bridge problem on path space admits a unique solution characterised by sequences of triplet potentials, that this solution can be computed efficiently via a multi-marginal triplet Sinkhorn algorithm, and that the resulting MSBTS generative framework produces synthetic financial time series with provably superior properties for downstream financial applications compared to methods that do not enforce the martingale constraint.
+
+% ============================================================
+% 6. RESEARCH AIM
+% ============================================================
+\section{Research Aim}
+\label{sec:aim}
+
+The aim of this research is to develop a comprehensive mathematical framework for the Martingale Schr{\"o}dinger Bridge Time Series (MSBTS) problem, encompassing existence and characterisation of optimal solutions, efficient computational algorithms, statistical estimation theory, and performance guarantees for applications in arbitrage-free synthetic financial data generation and deep hedging.
+
+% ============================================================
+% 7. RESEARCH QUESTIONS AND OBJECTIVES
+% ============================================================
+\section{Research Questions and Objectives}
+\label{sec:questions}
+
+The main research question underpinning this study is:
+
+\begin{adjustwidth}{2em}{}
+	\textit{How can the Schr{\"o}dinger bridge framework be extended with martingale constraints to produce a theoretically grounded and computationally efficient method for generating arbitrage-free synthetic financial time series?}
+\end{adjustwidth}
+
+From this main question, the following main objective was derived:
+
+\begin{adjustwidth}{2em}{}
+	\textit{To develop the mathematical theory, algorithms, and statistical guarantees for the Martingale Schr{\"o}dinger Bridge Time Series framework, and to demonstrate its practical superiority for financial applications.}
+\end{adjustwidth}
+
+\autoref{tab:research_questions} presents the subsidiary research questions (SRQ), along with their corresponding subsidiary research objectives (SRO).
+
+\begin{table}[H]
+	\small
+	\centering
+	\begin{threeparttable}
+		\caption{Subsidiary Research Questions and Objectives}
+		\begin{tabular}{|p{1.5cm}|p{13cm}|}
+			\hline
+			\textbf{SRQ/SRO} & \textbf{Research Questions and Objectives} \\
+			\hline
+			\textbf{SRQ 1} & \textbf{What are the existence, uniqueness, and structural properties of the dynamic multi-marginal martingale Schr{\"o}dinger bridge on path space?} \\
+			\hline
+			SRO 1.1 & To establish the existence and uniqueness of the optimal measure in the dynamic MSB problem under appropriate integrability and irreducibility conditions. \\
+			\hline
+			SRO 1.2 & To characterise the log-density of the optimal measure in terms of sequences of triplet potentials $(f_i, g_i, h_i)$. \\
+			\hline
+			\textbf{SRQ 2} & \textbf{Does strong duality hold for the multi-marginal MSB, and does a triplet Sinkhorn algorithm converge?} \\
+			\hline
+			SRO 2.1 & To prove strong duality between the primal entropy minimisation and the dual triplet potential maximisation. \\
+			\hline
+			SRO 2.2 & To design a triplet Sinkhorn algorithm and prove its convergence rate. \\
+			\hline
+			\textbf{SRQ 3} & \textbf{What is the sample complexity of empirical martingale Schr{\"o}dinger potentials?} \\
+			\hline
+			SRO 3.1 & To establish convergence rates for empirical triplet potentials as a function of sample size. \\
+			\hline
+			\textbf{SRQ 4} & \textbf{How can the drift of the MSBTS diffusion be estimated consistently from data, and can the martingale property be enforced exactly?} \\
+			\hline
+			SRO 4.1 & To develop martingale-corrected kernel and neural network drift estimators with provable consistency. \\
+			\hline
+			\textbf{SRQ 5} & \textbf{What are the theoretical guarantees for deep hedging strategies trained on MSBTS-generated data?} \\
+			\hline
+			SRO 5.1 & To derive error bounds for deep hedging performance in terms of the distributional distance and martingale violation of training data. \\
+			\hline
+		\end{tabular}
+		\label{tab:research_questions}
+	\end{threeparttable}
+\end{table}
+
+% ============================================================
+% 8. HYPOTHESES
+% ============================================================
+\section{Hypotheses}
+\label{sec:hypotheses}
+
+\begin{itemize}
+	\item \textbf{H\textsubscript{0,1}}: The dynamic multi-marginal martingale Schr{\"o}dinger bridge does not admit a unique optimiser characterised by triplet potentials.
+	\item \textbf{H\textsubscript{1,1}}: Under appropriate integrability and irreducibility conditions, the dynamic multi-marginal martingale Schr{\"o}dinger bridge admits a unique optimiser whose log-density is characterised by sequences of triplet potentials $(f_i, g_i, h_i)_{i=1}^{N-1}$.
+
+	\item \textbf{H\textsubscript{0,2}}: There is no significant difference in the replication error of deep hedging strategies trained on MSBTS-generated data versus non-martingale SBTS-generated data.
+	\item \textbf{H\textsubscript{1,2}}: Deep hedging strategies trained on MSBTS-generated data achieve significantly lower replication error than those trained on non-martingale SBTS-generated data.
+
+	\item \textbf{H\textsubscript{0,3}}: The triplet Sinkhorn algorithm does not converge at an exponential rate for the multi-marginal MSB problem.
+	\item \textbf{H\textsubscript{1,3}}: The triplet Sinkhorn algorithm converges at an exponential rate under the conditions of the main existence theorem.
+\end{itemize}
+
+% ============================================================
+% 9. RESEARCH DESIGN AND METHODOLOGY
+% ============================================================
+\section{Research Design and Methodology}
+\label{sec:methodology}
+
+\subsection{Overview}
+
+This research employs a mathematical sciences methodology combining rigorous theoretical analysis (proofs of existence, duality, and convergence theorems) with computational experiments (algorithm implementation and numerical validation on synthetic and real financial data). The study follows a deductive approach within a positivist philosophy, consistent with the standards of mathematical research in stochastic analysis and financial mathematics.
+
+The methodology is organised into five interconnected theoretical investigations, each building upon the preceding one, as illustrated in \autoref{fig:methodology_flow}.
+
+\begin{figure}[H]
+	\centering
+	\fbox{
+		\parbox{0.85\textwidth}{
+			\centering
+			\vspace{0.5cm}
+			\textbf{Theory 1: Existence \& Characterisation}\\
+			$\downarrow$\\
+			\textbf{Theory 2: Strong Duality \& Triplet Sinkhorn}\\
+			$\downarrow$\\
+			\textbf{Theory 3: Sample Complexity}\\
+			$\downarrow$\\
+			\textbf{Theory 4: Drift Estimation Consistency}\\
+			$\downarrow$\\
+			\textbf{Theory 5: Deep Hedging Error Bounds}\\
+			\vspace{0.5cm}
+		}
+	}
+	\caption{Sequential dependency structure of the five core theories.}
+	\label{fig:methodology_flow}
+\end{figure}
+
+\subsection{Theory 1: Existence and Characterisation of the Dynamic Martingale Schr{\"o}dinger Bridge}
+
+\subsubsection{Problem Formulation}
+
+Let $\Omega = C([0,T]; \R^d)$ be the space of continuous paths, $X = (X_t)_{t \in [0,T]}$ the canonical process, and $\W$ the Wiener measure. Let $\mu$ be the joint distribution of the time series at discrete times $\mathcal{T} = \{t_1, \ldots, t_N\}$, assumed absolutely continuous with respect to the Brownian transition density $\mu_{\mathcal{T}}^W$. Define the set of martingale-constrained measures:
+\begin{equation}
+	\calP_{\mathcal{T}}^{\mu, \text{mart}}(\Omega) := \left\{ \Prob \in \calP_{\mathcal{T}}^{\mu}(\Omega) : (X_{t_i})_{i=1}^{N} \text{ is a $\Prob$-martingale} \right\}.
+\end{equation}
+
+The Martingale Schr{\"o}dinger Bridge Time Series (MSBTS) problem is:
+\begin{equation}
+	\Prob^* = \arg\min_{\Prob \in \calP_{\mathcal{T}}^{\mu, \text{mart}}(\Omega)} \mathcal{H}(\Prob \,|\, \W).
+	\label{eq:msbts}
+\end{equation}
+
+\subsubsection{Conjectured Main Result}
+
+\begin{conjecture}[Triplet Potentials for Dynamic MSB]
+	\label{conj:existence}
+	Under suitable integrability and irreducibility conditions generalising Assumptions 2.1 and 2.3 of \citeA{NutzWiesel2025}, the MSBTS problem \eqref{eq:msbts} admits a unique optimiser $\Prob^*$. The optimal drift decomposes as:
+	\begin{equation}
+		a^*(t, x; \mathbf{x}_i) = a^{\text{marginal}}(t, x; \mathbf{x}_i) + a^{\text{martingale}}(t, x; \mathbf{x}_i),
+	\end{equation}
+	where $a^{\text{marginal}}$ is the SBTS drift of \citeA{HamdouchePham2023} and $a^{\text{martingale}}$ is a correction term arising from sequences of triplet potentials $(f_i, g_i, h_i)_{i=0}^{N-1}$.
+\end{conjecture}
+
+\subsubsection{Proof Strategy}
+
+The proof will adapt the relaxation technique of \citeA{NutzWiesel2025}:
+\begin{enumerate}
+	\item Define an enlarged set $\widehat{\calP}_{\mathcal{T}}^{\mu, \text{mart}}(\Omega) \supseteq \calP_{\mathcal{T}}^{\mu, \text{mart}}(\Omega)$ where the martingale constraint is replaced by a weaker sign condition on conditional means.
+	\item Show that the optimiser $\hat{\Prob}$ of the relaxed problem has a density of the desired triplet form, using duality arguments from entropic optimal transport \cite{Peyre2019}.
+	\item Prove that $\hat{\Prob}$ is in fact a martingale, i.e., $\hat{\Prob} = \Prob^*$, using the structure of the sign condition and properties of the conditional expectations.
+	\item Establish integrability of the potentials via uniform bounds on approximating sequences, extending Lemmas 3.7--3.12 of \citeA{NutzWiesel2025} to the multi-marginal setting.
+\end{enumerate}
+
+\subsection{Theory 2: Strong Duality and Triplet Sinkhorn Convergence}
+
+\subsubsection{Duality Formulation}
+
+The dual of the MSBTS problem is conjectured to take the form:
+\begin{equation}
+	\inf_{\Prob \in \calP_{\mathcal{T}}^{\mu, \text{mart}}} \mathcal{H}(\Prob \,|\, \W) = \sup_{(f_i, g_i, h_i) \in \mathcal{D}} \left\{ \sum_{i=0}^{N-1} \left[ \int f_i \, d\mu_i + \int g_i \, d\mu_{i+1} - \log \int e^{f_i(x) + g_i(y) - h_i(x)(y-x)} \mu_i(dx) \, \mu_{i+1}(dy) \right] \right\},
+\end{equation}
+where $\mathcal{D}$ is the appropriate dual domain, and $\mu_i$ denotes the $i$-th marginal of $\mu$.
+
+\subsubsection{Triplet Sinkhorn Algorithm}
+
+The Sinkhorn algorithm for standard EOT alternates between two projections (updating $f$ and $g$). With the martingale constraint, a third projection step is required to update $h$. The proposed \textit{Triplet Sinkhorn Algorithm} iterates:
+\begin{enumerate}
+	\item \textbf{Marginal projection 1}: Update $f_i^{(k+1)}$ to match the $i$-th marginal $\mu_i$.
+	\item \textbf{Marginal projection 2}: Update $g_i^{(k+1)}$ to match the $(i+1)$-th marginal $\mu_{i+1}$.
+	\item \textbf{Martingale projection}: Update $h_i^{(k+1)}$ to enforce $\E^{\pi^{(k+1)}}[Y - X \,|\, X] = 0$.
+\end{enumerate}
+
+Convergence will be analysed using a contraction argument in the Hilbert projective metric, extending the approach of \citeA{ChenConfortiRenWang2026} from the two-marginal to the multi-marginal setting.
+
+\subsection{Theory 3: Sample Complexity of Empirical Martingale Schr{\"o}dinger Potentials}
+
+Given $M$ i.i.d.\ sample paths from the target distribution $\mu$, the empirical triplet potentials $(\hat{f}_i, \hat{g}_i, \hat{h}_i)$ are obtained by solving the finite-sample MSBTS problem. The goal is to establish:
+\begin{equation}
+	\left| H(\hat{\pi}_M \,|\, \W) - H(\pi^* \,|\, \W) \right| = O_P(M^{-1}),
+\end{equation}
+independently of the dimension $d$, extending the parametric sample complexity results of \citeA{MenaWeed2019} and \citeA{Genevay2019} to the martingale-constrained setting.
+
+The key challenge is that the triplet structure breaks the product factorisation exploited in standard EOT analysis. The proof strategy will leverage the $L^1(\tilde{\mu})$ boundedness of the potentials $h_m$ established in Corollary 3.8 of \citeA{NutzWiesel2025}.
+
+\subsection{Theory 4: Consistent Drift Estimation under the Martingale Constraint}
+
+\subsubsection{Martingale-Corrected Kernel Estimator}
+
+The Nadaraya-Watson estimator of \citeA{HamdouchePham2023} (their Equation 4.2) will be modified with a Lagrangian correction term:
+\begin{equation}
+	\hat{a}^M(t, x; \mathbf{x}_i) = \hat{a}(t, x; \mathbf{x}_i) + \hat{\lambda}(t, x; \mathbf{x}_i),
+\end{equation}
+where $\hat{\lambda}$ is chosen to enforce $\E[X_{t_{i+1}} \,|\, \calF_{t_i}] = X_{t_i}$ exactly in the Euler scheme. Consistency of $\hat{a}^M$ will be established as $M \to \infty$ and bandwidth $h \to 0$ with $Mh^d \to \infty$.
+
+\subsubsection{Neural Network Estimator with Martingale Penalty}
+
+The LSTM-based architecture of \citeA{HamdouchePham2023} will be augmented with a martingale penalty term in the loss function:
+\begin{equation}
+	L(\theta) = L_{\text{drift}}(\theta) + \lambda \cdot L_{\text{martingale}}(\theta),
+\end{equation}
+where $L_{\text{martingale}}(\theta) = \sum_{i=0}^{N-1} \hat{\E}\left[ \left| \E_{\theta}[X_{t_{i+1}} | \calF_{t_i}] - X_{t_i} \right|^2 \right]$. A non-asymptotic convergence rate decomposing into approximation error, statistical error, and martingale violation error will be derived.
+
+\subsection{Theory 5: Deep Hedging Error Bounds}
+
+The final theory connects the MSBTS generative model to downstream financial applications. Let $\Delta^*$ denote the optimal hedging strategy under the true market measure, and let $\hat{\Delta}^{\text{SB}}$ be a deep hedging strategy \cite{BuehlerGonon2019} trained on $M_{\text{synth}}$ synthetic paths from the MSBTS framework. The replication error will be bounded as:
+\begin{equation}
+	\E\left[ \left| \text{PnL}^{\hat{\Delta}^{\text{SB}}} \right|^2 \right] \leq \E\left[ \left| \text{PnL}^{\Delta^*} \right|^2 \right] + C_1 \cdot W_2(\hat{\mu}^{\text{SB}}, \mu)^2 + C_2 \cdot \varepsilon_{\text{martingale}},
+\end{equation}
+where $W_2$ is the 2-Wasserstein distance, and $\varepsilon_{\text{martingale}}$ is the martingale violation. Under the MSBTS framework, $\varepsilon_{\text{martingale}} = 0$ by construction, yielding a strictly tighter bound than non-martingale generators.
+
+\subsection{Numerical Experiments}
+
+\subsubsection{Synthetic Data Validation}
+
+The MSBTS framework will be validated on:
+\begin{itemize}
+	\item Geometric Brownian motion (known martingale, baseline test).
+	\item GARCH models with martingale mean dynamics.
+	\item Heston stochastic volatility model (two-dimensional, martingale price component).
+\end{itemize}
+
+Evaluation metrics will include marginal distribution accuracy (Kolmogorov-Smirnov tests, quantile comparisons), temporal dynamics (quadratic variation, autocorrelation of returns), correlation structure, and martingale violation (measured by $\max_i |\E[X_{t_{i+1}} - X_{t_i} | X_{t_i}]|$).
+
+\subsubsection{Real Financial Data}
+
+The framework will be applied to:
+\begin{itemize}
+	\item Daily returns of JSE All Share Index constituents (South African market).
+	\item S\&P 500 daily closing prices (for comparability with \citeA{HamdouchePham2023}).
+	\item Multi-asset baskets (2--5 assets) to test dimensional scalability.
+\end{itemize}
+
+\subsubsection{Deep Hedging Experiments}
+
+Deep hedging strategies will be trained on MSBTS-generated data and benchmarked against strategies trained on (i) real data, (ii) non-martingale SBTS data, and (iii) calibrated model-generated data. Performance will be measured by replication error (PnL variance), premium accuracy, and out-of-sample generalisation.
+
+\subsection{Software and Implementation}
+
+All algorithms will be implemented in Python, utilising:
+\begin{itemize}
+	\item \texttt{PyTorch} for neural network-based drift estimation and deep hedging.
+	\item \texttt{POT} (Python Optimal Transport) library for Sinkhorn computations.
+	\item \texttt{NumPy/SciPy} for kernel estimation and numerical linear algebra.
+	\item Custom implementations of the Triplet Sinkhorn algorithm.
+\end{itemize}
+
+Code will be made publicly available for reproducibility.
+
+% ============================================================
+% 10. VALIDITY AND RELIABILITY
+% ============================================================
+\section{Validity and Reliability}
+\label{sec:validity}
+
+\subsection{Validity}
+
+\textbf{Internal validity} of the theoretical results will be ensured through rigorous mathematical proofs, with each theorem stated under explicit assumptions. All proofs will be verified against known special cases (e.g., the two-marginal case of \citeA{NutzWiesel2025}, the unconstrained case of \citeA{HamdouchePham2023}).
+
+\textbf{Construct validity} of the numerical experiments will be established by testing the algorithms on problems with known analytical solutions (e.g., Gaussian marginals, where the Schr{\"o}dinger potentials can be computed in closed form).
+
+\textbf{External validity} will be addressed by applying the framework to diverse data sets (synthetic models with known properties, multiple real financial markets) to demonstrate generalisability.
+
+\subsection{Reliability}
+
+Reliability of numerical results will be ensured through:
+\begin{itemize}
+	\item Multiple independent runs with different random seeds.
+	\item Convergence diagnostics for the Sinkhorn algorithm (monitoring dual gap).
+	\item Cross-validation for drift estimation (kernel bandwidth selection, neural network hyperparameter tuning).
+	\item Comparison with known benchmarks and existing implementations where available \cite{Ouadi2025}.
+\end{itemize}
+
+% ============================================================
+% 11. ETHICAL CONSIDERATIONS
+% ============================================================
+\section{Ethical Considerations}
+\label{sec:ethics}
+
+This research is primarily theoretical and computational in nature, involving no human participants, surveys, or personal data. The financial data used in numerical experiments consists of publicly available market data (stock prices, indices) obtained from standard financial data providers.
+
+Ethical considerations include:
+\begin{itemize}
+	\item \textbf{Reproducibility}: All algorithms, code, and experimental configurations will be documented and made publicly available to ensure reproducibility of results.
+	\item \textbf{Responsible use}: The framework produces synthetic financial data for legitimate purposes (risk management, stress testing, academic research). The potential for misuse (e.g., generating misleading financial scenarios) will be acknowledged and discussed.
+	\item \textbf{Data licensing}: All financial data will be used in compliance with the terms of service of the data providers.
+\end{itemize}
+
+% ============================================================
+% 12. EXPECTED CONTRIBUTIONS
+% ============================================================
+\section{Expected Contributions of the Research}
+\label{sec:contributions}
+
+\subsection{Theoretical Contributions}
+
+\begin{enumerate}
+	\item \textbf{Extension of martingale Schr{\"o}dinger bridge theory}: The first characterisation of triplet potentials in the dynamic, multi-marginal setting, generalising \citeA{NutzWiesel2025} from two marginals on $\R$ to $N$ marginals on $\R^d$.
+	\item \textbf{Strong duality for the dynamic MSB}: A complete duality theory connecting the primal entropy minimisation to the dual triplet potential maximisation.
+	\item \textbf{Sample complexity for martingale-constrained EOT}: The first dimension-free sample complexity bounds for entropic optimal transport with martingale constraints.
+	\item \textbf{Consistency theory for constrained drift estimation}: Convergence guarantees for kernel and neural network drift estimators that enforce the martingale property exactly.
+	\item \textbf{Hedging error bounds}: Quantitative bounds linking the quality of synthetic training data (distributional accuracy and martingale consistency) to downstream deep hedging performance.
+\end{enumerate}
+
+\subsection{Practical Contributions}
+
+\begin{enumerate}
+	\item \textbf{MSBTS algorithm}: A publicly available implementation of the Martingale Schr{\"o}dinger Bridge Time Series generator.
+	\item \textbf{Arbitrage-free synthetic data}: A practical tool for generating synthetic financial scenarios that are guaranteed to be free of arbitrage, suitable for regulatory stress testing and risk management.
+	\item \textbf{Benchmarking}: A comprehensive comparison of MSBTS against existing generative models (SBTS, TimeGAN, diffusion models, calibrated parametric models) on both statistical fidelity and financial consistency metrics.
+\end{enumerate}
+
+% ============================================================
+% 13. LIMITATIONS
+% ============================================================
+\section{Limitations of the Study}
+\label{sec:limitations}
+
+\begin{enumerate}
+	\item \textbf{Dimensional scalability}: The curse of dimensionality may limit the practical applicability of the triplet Sinkhorn algorithm to moderate dimensions. Neural network-based approximations will partially mitigate this, but theoretical guarantees may weaken in high dimensions.
+	\item \textbf{Discrete-time martingale constraint}: The martingale property will be enforced at the discrete observation times $t_1, \ldots, t_N$, not in continuous time. The continuous-time extension requires additional technical machinery (semimartingale theory) that is beyond the scope of this thesis.
+	\item \textbf{Reference measure}: The theory assumes Brownian motion as the reference measure. Extensions to other reference processes (e.g., fractional Brownian motion for rough volatility applications) represent important future work.
+	\item \textbf{Market frictions}: The framework assumes frictionless markets. Transaction costs, liquidity constraints, and discrete trading are not modelled.
+\end{enumerate}
+
+% ============================================================
+% 14. TIMELINE
+% ============================================================
+\section{Timeline}
+\label{sec:timeline}
+
+\autoref{tab:timeline} presents an overview of the research timeline, structured around the five core theories.
+
+\begin{table}[H]
+	\small
+	\centering
+	\begin{threeparttable}
+		\caption{Research Timeline}
+		\begin{tabular}{|p{8cm}|l|l|}
+			\hline
+			\textbf{Task/Activity} & \textbf{Start} & \textbf{End} \\
+			\hline
+			Literature review and foundational study & Jul 2026 & Dec 2026 \\
+			\hline
+			Theory 1: Existence and characterisation proofs & Oct 2026 & Jun 2027 \\
+			\hline
+			Theory 2: Duality and Sinkhorn convergence & Apr 2027 & Dec 2027 \\
+			\hline
+			Algorithm implementation and synthetic validation & Jul 2027 & Feb 2028 \\
+			\hline
+			Theory 3: Sample complexity analysis & Jan 2028 & Jun 2028 \\
+			\hline
+			Theory 4: Drift estimation consistency & Apr 2028 & Oct 2028 \\
+			\hline
+			Theory 5: Deep hedging error bounds & Jul 2028 & Dec 2028 \\
+			\hline
+			Real data experiments and benchmarking & Oct 2028 & Mar 2029 \\
+			\hline
+			Thesis writing and revision & Jan 2029 & Sep 2029 \\
+			\hline
+			Submission and examination & Oct 2029 & Dec 2029 \\
+			\hline
+		\end{tabular}
+		\label{tab:timeline}
+	\end{threeparttable}
+\end{table}
+
+% ============================================================
+% 15. BUDGET
+% ============================================================
+\section{Budget}
+\label{sec:budget}
+
+\autoref{tab:budget} presents an overview of the research budget.
+
+\begin{table}[H]
+	\small
+	\centering
+	\begin{threeparttable}
+		\caption{Proposed Budget}
+		\begin{tabular}{|p{8cm}|p{4cm}|}
+			\hline
+			\textbf{Item Description} & \textbf{Cost (R)} \\
+			\hline
+			Cloud computing (GPU instances for neural network training) & R 25,000.00 \\
+			\hline
+			Financial data subscriptions (Bloomberg/Refinitiv access) & R 15,000.00 \\
+			\hline
+			Conference attendance and registration (2 conferences) & R 40,000.00 \\
+			\hline
+			Software licences (MATLAB, optional) & R 5,000.00 \\
+			\hline
+			Publication fees (open access) & R 15,000.00 \\
+			\hline
+			\textbf{Total Cost} & \textbf{R 100,000.00} \\
+			\hline
+		\end{tabular}
+		\label{tab:budget}
+	\end{threeparttable}
+\end{table}
+
+% ============================================================
+% 16. COMPUTATIONAL RESOURCES
+% ============================================================
+\section{Computational Resources}
+\label{sec:compute}
+
+The computational requirements for this research span two categories:
+
+\begin{enumerate}
+	\item \textbf{Theoretical computations}: Sinkhorn iterations and kernel density estimation for moderate-dimensional problems ($d \leq 5$, $N \leq 60$). These computations are feasible on standard workstations with multi-core CPUs and 32--64 GB RAM.
+
+	\item \textbf{Neural network training}: LSTM-based drift estimation and deep hedging network training require GPU acceleration. An NVIDIA A100 or equivalent GPU with 40+ GB VRAM will be used, accessed via:
+	\begin{itemize}
+		\item The University of the Witwatersrand's Centre for High Performance Computing (CHPC) allocation.
+		\item Cloud computing platforms (Google Cloud or AWS) as supplementary resources.
+	\end{itemize}
+\end{enumerate}
+
+The primary development environment will consist of Python 3.10+, PyTorch 2.x, and standard scientific computing libraries. All code will be version-controlled using Git.
+
+% ============================================================
+% 17. CHAPTER LAYOUT
+% ============================================================
+\section{Chapter Layout}
+\label{sec:chapters}
+
+\begin{itemize}
+	\item \textbf{Chapter 1: Introduction and Study Orientation} \\
+	Introduces the research problem, motivation, aim, objectives, and research questions. Provides an overview of the thesis structure.
+
+	\item \textbf{Chapter 2: Literature Review} \\
+	Comprehensive review of optimal transport, Schr{\"o}dinger bridges, martingale optimal transport, entropic regularisation, generative models for time series, and deep hedging. Identifies the gaps motivating this research.
+
+	\item \textbf{Chapter 3: Existence and Characterisation of the Dynamic Martingale Schr{\"o}dinger Bridge} \\
+	Formulates the MSBTS problem, states and proves the main existence theorem (Conjecture~\ref{conj:existence}), and characterises the triplet potential structure of the optimal measure.
+
+	\item \textbf{Chapter 4: Strong Duality and the Triplet Sinkhorn Algorithm} \\
+	Establishes strong duality for the multi-marginal MSB. Proposes the triplet Sinkhorn algorithm and proves its convergence. Includes numerical validation on synthetic examples.
+
+	\item \textbf{Chapter 5: Statistical Estimation Theory} \\
+	Derives sample complexity bounds for empirical martingale Schr{\"o}dinger potentials. Develops and analyses martingale-corrected drift estimators (kernel-based and neural network-based).
+
+	\item \textbf{Chapter 6: Applications to Arbitrage-Free Time Series Generation and Deep Hedging} \\
+	Implements the full MSBTS pipeline. Derives deep hedging error bounds. Conducts comprehensive numerical experiments on synthetic models and real financial data.
+
+	\item \textbf{Chapter 7: Conclusion and Future Work} \\
+	Summarises contributions, discusses implications for financial practice and regulation, and outlines directions for future research (continuous-time extensions, rough volatility reference measures, mean-field interactions).
+\end{itemize}
+
+% ============================================================
+% BIBLIOGRAPHY
+% ============================================================
+\clearpage
+\bibliographystyle{apacite}
+\bibliography{library}
+
+\end{document}
